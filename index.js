@@ -10,6 +10,7 @@ import adminRouter from "./src/modules/admin/admin.routes.js";
 import departmentsRouter from "./src/modules/departments/departments.routes.js";
 import doctorsRouter from "./src/modules/doctors/doctors.routes.js";
 import meRouter from "./src/modules/me/me.routes.js";
+import aiRouter from "./src/modules/ai/ai.routes.js";
 import analyticsRouter from "./src/modules/analytics/analytics.routes.js";
 import reviewsRouter from "./src/modules/reviews/reviews.routes.js";
 import slotsRouter from "./src/modules/slots/slots.routes.js";
@@ -45,6 +46,7 @@ app.use("/api/appointments", appointmentsRouter);
 app.use("/api/payments", paymentsRouter);
 app.use("/api/reviews", reviewsRouter);
 app.use("/api/analytics", analyticsRouter);
+app.use("/api/ai", aiRouter);
 app.use("/api/admin", adminRouter);
 
 app.use(notFound);
