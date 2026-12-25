@@ -62,7 +62,7 @@ function buildSchema(departments) {
 }
 
 export async function askTriage({ message, history, departments }) {
-  const models = [process.env.GEMINI_MODEL || "gemini-3.8-flash", process.env.GEMINI_FALLBACK_MODEL].filter(Boolean);
+  const models = [process.env.GEMINI_MODEL || "gemini-3.5-flash-lite", process.env.GEMINI_FALLBACK_MODEL].filter(Boolean);
   const contents = [...history, { role: "user", text: message }].map((item) => ({
     role: item.role === "assistant" ? "model" : "user",
     parts: [{ text: item.text }],
