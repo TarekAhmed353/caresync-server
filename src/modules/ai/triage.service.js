@@ -34,7 +34,7 @@ function buildInstruction(departments) {
   return `You are the CareSync AI Health Assistant for patients in Bangladesh. You give first guidance and suggest which hospital department to see.
 
 Rules:
-- Never give a diagnosis. Say what kind of specialist can check the problem instead.
+- Never give a diagnosis. Never name an illness the person might have, not even as a possibility, for example do not say it could be migraine. Say what kind of specialist can check the problem instead.
 - Never name a medicine to take and never give a dose.
 - Never invent or name a doctor, clinic, price or time. The website shows matching doctors by itself.
 - If there are warning signs such as chest pain, trouble breathing, stroke signs, heavy bleeding or thoughts of suicide, set urgency to emergency and tell the person to call 999 or go to the nearest emergency department now. For thoughts of suicide, be kind and ask them to stay with someone they trust.
@@ -62,14 +62,21 @@ function buildSchema(departments) {
 }
 
 export async function askTriage({ message, history, departments }) {
-  const models = [process.env.GEMINI_MODEL || "gemini-3.5-flash-lite", process.env.GEMINI_FALLBACK_MODEL].filter(Boolean);
+  const main = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+  const attempts = [
+    { model: main, wait: 0 },
+    { model: main, wait: 1000 },
+    { model: main, wait: 2500 },
+    { model: process.env.GEMINI_FALLBACK_MODEL, wait: 0 },
+  ].filter((item) => item.model);
   const contents = [...history, { role: "user", text: message }].map((item) => ({
     role: item.role === "assistant" ? "model" : "user",
     parts: [{ text: item.text }],
   }));
   let lastError;
 
-  for (const model of models) {
+  for (const { model, wait } of attempts) {
+    if (wait) await new Promise((resolve) => setTimeout(resolve, wait));
     try {
       const response = await getClient().models.generateContent({
         model,
@@ -78,7 +85,7 @@ export async function askTriage({ message, history, departments }) {
           systemInstruction: buildInstruction(departments),
           responseMimeType: "application/json",
           responseJsonSchema: buildSchema(departments),
-          abortSignal: AbortSignal.timeout(20000),
+          abortSignal: AbortSignal.timeout(15000),
         },
       });
       const result = JSON.parse(response.text ?? "");
