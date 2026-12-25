@@ -230,6 +230,7 @@ try {
       doctorId: doctor.record._id,
       doctorUserId: doctor.user._id,
       doctorName: doctor.name,
+      doctorPhoto: doctor.record.photo,
       department: doctor.department,
       departmentName: doctor.record.departmentName,
       clinic: doctor.clinic,
