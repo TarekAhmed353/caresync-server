@@ -5,6 +5,7 @@ export const PUBLIC_DOCTOR_PROJECTION = {
   rejectionReason: 0,
   email: 0,
   userId: 0,
+  isDemo: 0,
 };
 
 export function toPublicDoctor(doctor) {
@@ -14,6 +15,7 @@ export function toPublicDoctor(doctor) {
     rejectionReason,
     email,
     userId,
+    isDemo,
     ...rest
   } = doctor;
   return { id: _id.toString(), ...rest };

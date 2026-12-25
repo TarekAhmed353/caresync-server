@@ -74,7 +74,10 @@ router.patch("/:id/status", async (req, res) => {
     set.rejectionReason = reason;
     set.isVerified = false;
   }
-  if (status === "approved") set.rejectionReason = null;
+  if (status === "approved") {
+    set.rejectionReason = null;
+    set.approvedAt = doctor.approvedAt ?? new Date();
+  }
 
   const updated = await collections.doctors.findOneAndUpdate(
     { _id: doctor._id, status: doctor.status },
