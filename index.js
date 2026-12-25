@@ -16,6 +16,8 @@ import reviewsRouter from "./src/modules/reviews/reviews.routes.js";
 import slotsRouter from "./src/modules/slots/slots.routes.js";
 import appointmentsRouter from "./src/modules/appointments/appointments.routes.js";
 import consultationRouter from "./src/modules/appointments/consultation.routes.js";
+import clinicsRouter from "./src/modules/clinics/clinics.routes.js";
+import statsRouter from "./src/modules/stats/stats.routes.js";
 import paymentsRouter, { stripeWebhook } from "./src/modules/payments/payments.routes.js";
 
 const app = express();
@@ -47,6 +49,8 @@ app.use("/api/payments", paymentsRouter);
 app.use("/api/reviews", reviewsRouter);
 app.use("/api/analytics", analyticsRouter);
 app.use("/api/ai", aiRouter);
+app.use("/api/stats", statsRouter);
+app.use("/api/clinics", clinicsRouter);
 app.use("/api/admin", adminRouter);
 
 app.use(notFound);

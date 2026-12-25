@@ -39,6 +39,7 @@ router.get("/", async (req, res) => {
       { departmentName: pattern },
       { conditions: pattern },
       { clinic: pattern },
+      { city: pattern },
       { qualifications: pattern },
     ];
   }
