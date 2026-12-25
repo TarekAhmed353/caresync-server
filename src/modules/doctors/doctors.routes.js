@@ -1,8 +1,11 @@
 import { Router } from "express";
 import { CITIES, MAX_FEE, MIN_FEE } from "../../constants.js";
 import { collections } from "../../db.js";
+import { notFoundError } from "../../lib/http-error.js";
+import { toObjectId } from "../../lib/ids.js";
 import { escapeRegex, getPagination } from "../../lib/pagination.js";
 import { cleanText } from "../../lib/validate.js";
+import { findAvailableSlots } from "../slots/available-slots.js";
 import doctorMeRouter from "./doctor-me.routes.js";
 import { PUBLIC_DOCTOR_PROJECTION, toPublicDoctor } from "./doctors.service.js";
 
@@ -80,6 +83,38 @@ router.get("/", async (req, res) => {
     sort: sortKey,
     feeRange: { min: MIN_FEE, max: MAX_FEE },
   });
+});
+
+async function loadPublicDoctor(id) {
+  const _id = toObjectId(id);
+  const doctor = _id
+    ? await collections.doctors.findOne({ _id, status: "approved" }, { projection: PUBLIC_DOCTOR_PROJECTION })
+    : null;
+  if (!doctor) throw notFoundError("This doctor is not available.");
+  return doctor;
+}
+
+router.get("/:id", async (req, res) => {
+  const doctor = await loadPublicDoctor(req.params.id);
+  const [slots, reviews] = await Promise.all([
+    findAvailableSlots(doctor._id),
+    collections.reviews
+      .find({ doctorId: doctor._id }, { projection: { patientId: 0, appointmentId: 0, isDemo: 0 } })
+      .sort({ createdAt: -1 })
+      .limit(6)
+      .toArray(),
+  ]);
+
+  res.json({
+    doctor: toPublicDoctor(doctor),
+    slots,
+    reviews: reviews.map(({ _id, doctorId, ...rest }) => ({ id: _id.toString(), ...rest })),
+  });
+});
+
+router.get("/:id/slots", async (req, res) => {
+  const doctor = await loadPublicDoctor(req.params.id);
+  res.json({ slots: await findAvailableSlots(doctor._id) });
 });
 
 export default router;

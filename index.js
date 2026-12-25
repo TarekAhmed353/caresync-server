@@ -11,6 +11,7 @@ import departmentsRouter from "./src/modules/departments/departments.routes.js";
 import doctorsRouter from "./src/modules/doctors/doctors.routes.js";
 import meRouter from "./src/modules/me/me.routes.js";
 import slotsRouter from "./src/modules/slots/slots.routes.js";
+import appointmentsRouter from "./src/modules/appointments/appointments.routes.js";
 
 const app = express();
 const port = process.env.PORT || 8000;
@@ -34,6 +35,7 @@ app.use("/api/me", meRouter);
 app.use("/api/departments", departmentsRouter);
 app.use("/api/doctors", doctorsRouter);
 app.use("/api/slots", slotsRouter);
+app.use("/api/appointments", appointmentsRouter);
 app.use("/api/admin", adminRouter);
 
 app.use(notFound);
