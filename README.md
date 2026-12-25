@@ -83,3 +83,4 @@ Fill in `.env` before you start:
 - `npm run create-admin` creates the admin account
 - `npm run db:indexes` creates the MongoDB indexes
 - `npm run seed:demo` replaces the demo doctors, patients, slots, bookings and reviews
+- `npm run seed:slots` adds eight more weeks of open slots for the demo doctors

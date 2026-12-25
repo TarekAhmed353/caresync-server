@@ -13,7 +13,8 @@
     "start": "node index.js",
     "db:indexes": "node --env-file-if-exists=.env scripts/create-indexes.js",
     "create-admin": "node --env-file-if-exists=.env scripts/create-admin.js",
-    "seed:demo": "node --env-file-if-exists=.env scripts/seed-demo.js"
+    "seed:demo": "node --env-file-if-exists=.env scripts/seed-demo.js",
+    "seed:slots": "node --env-file-if-exists=.env scripts/extend-demo-slots.js"
   },
   "dependencies": {
     "@google/genai": "^3.12.0",
