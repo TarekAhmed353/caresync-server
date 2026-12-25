@@ -17,6 +17,7 @@ import slotsRouter from "./src/modules/slots/slots.routes.js";
 import appointmentsRouter from "./src/modules/appointments/appointments.routes.js";
 import consultationRouter from "./src/modules/appointments/consultation.routes.js";
 import clinicsRouter from "./src/modules/clinics/clinics.routes.js";
+import savedDoctorsRouter from "./src/modules/saved-doctors/saved-doctors.routes.js";
 import statsRouter from "./src/modules/stats/stats.routes.js";
 import paymentsRouter, { stripeWebhook } from "./src/modules/payments/payments.routes.js";
 
@@ -51,6 +52,7 @@ app.use("/api/analytics", analyticsRouter);
 app.use("/api/ai", aiRouter);
 app.use("/api/stats", statsRouter);
 app.use("/api/clinics", clinicsRouter);
+app.use("/api/saved-doctors", savedDoctorsRouter);
 app.use("/api/admin", adminRouter);
 
 app.use(notFound);
