@@ -5,6 +5,8 @@ import { connectDB } from "./src/db.js";
 import { createIndexes } from "./src/indexes.js";
 import { errorHandler, notFound } from "./src/middleware/error-handlers.js";
 import healthRouter from "./src/modules/health/health.routes.js";
+import adminRouter from "./src/modules/admin/admin.routes.js";
+import meRouter from "./src/modules/me/me.routes.js";
 
 const app = express();
 const port = process.env.PORT || 8000;
@@ -24,6 +26,8 @@ app.get("/", (req, res) => {
 });
 
 app.use("/api/health", healthRouter);
+app.use("/api/me", meRouter);
+app.use("/api/admin", adminRouter);
 
 app.use(notFound);
 app.use(errorHandler);
