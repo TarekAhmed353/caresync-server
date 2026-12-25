@@ -11,7 +11,8 @@
   "scripts": {
     "dev": "node --watch --env-file-if-exists=.env index.js",
     "start": "node index.js",
-    "db:indexes": "node --env-file-if-exists=.env scripts/create-indexes.js"
+    "db:indexes": "node --env-file-if-exists=.env scripts/create-indexes.js",
+    "create-admin": "node --env-file-if-exists=.env scripts/create-admin.js"
   },
   "dependencies": {
     "cors": "^2.8.6",
