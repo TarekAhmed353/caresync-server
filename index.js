@@ -12,6 +12,7 @@ import doctorsRouter from "./src/modules/doctors/doctors.routes.js";
 import meRouter from "./src/modules/me/me.routes.js";
 import slotsRouter from "./src/modules/slots/slots.routes.js";
 import appointmentsRouter from "./src/modules/appointments/appointments.routes.js";
+import paymentsRouter, { stripeWebhook } from "./src/modules/payments/payments.routes.js";
 
 const app = express();
 const port = process.env.PORT || 8000;
@@ -24,6 +25,7 @@ app.use(
     allowedHeaders: ["Content-Type", "Authorization"],
   }),
 );
+app.post("/api/payments/webhook", express.raw({ type: "application/json", limit: "1mb" }), stripeWebhook);
 app.use(express.json({ limit: "100kb" }));
 
 app.get("/", (req, res) => {
@@ -36,6 +38,7 @@ app.use("/api/departments", departmentsRouter);
 app.use("/api/doctors", doctorsRouter);
 app.use("/api/slots", slotsRouter);
 app.use("/api/appointments", appointmentsRouter);
+app.use("/api/payments", paymentsRouter);
 app.use("/api/admin", adminRouter);
 
 app.use(notFound);
