@@ -1,5 +1,5 @@
 import { randomBytes, scrypt } from "node:crypto";
-import { closeDB, collections, connectDB, db } from "../src/db.js";
+import { closeDB, collections, connectDB } from "../src/db.js";
 
 const email = (process.env.ADMIN_EMAIL || "admin@caresync.com").trim().toLowerCase();
 const password = process.env.ADMIN_PASSWORD;
@@ -30,7 +30,7 @@ try {
 
   const now = new Date();
   const passwordHash = await hashPassword(password);
-  const accounts = db.collection("account");
+  const accounts = collections.accounts;
   let user = await collections.users.findOne({ email });
 
   if (!user) {

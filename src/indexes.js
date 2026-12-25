@@ -2,7 +2,6 @@ import { collections } from "./db.js";
 
 export async function createIndexes() {
   await Promise.all([
-    collections.users.createIndex({ email: 1 }, { unique: true }),
     collections.users.createIndex({ role: 1 }),
     collections.departments.createIndex({ slug: 1 }, { unique: true }),
     collections.doctors.createIndex({ userId: 1 }, { unique: true }),
