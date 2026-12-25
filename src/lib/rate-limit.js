@@ -3,7 +3,8 @@ export function rateLimit({ windowMs, max, message }) {
 
   return (req, res, next) => {
     const now = Date.now();
-    const recent = (hits.get(req.user.id) ?? []).filter((time) => time > now - windowMs);
+    const visitor = req.user?.id ?? req.ip;
+    const recent = (hits.get(visitor) ?? []).filter((time) => time > now - windowMs);
 
     if (recent.length >= max) {
       res.set("Retry-After", String(Math.ceil((recent[0] + windowMs - now) / 1000)));
@@ -11,7 +12,7 @@ export function rateLimit({ windowMs, max, message }) {
     }
 
     recent.push(now);
-    hits.set(req.user.id, recent);
+    hits.set(visitor, recent);
 
     if (hits.size > 1000) {
       for (const [key, times] of hits) {

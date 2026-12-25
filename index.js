@@ -19,12 +19,14 @@ import consultationRouter from "./src/modules/appointments/consultation.routes.j
 import clinicsRouter from "./src/modules/clinics/clinics.routes.js";
 import savedDoctorsRouter from "./src/modules/saved-doctors/saved-doctors.routes.js";
 import statsRouter from "./src/modules/stats/stats.routes.js";
+import ticketsRouter from "./src/modules/tickets/tickets.routes.js";
 import paymentsRouter, { stripeWebhook } from "./src/modules/payments/payments.routes.js";
 
 const app = express();
 const port = process.env.PORT || 8000;
 
 app.disable("x-powered-by");
+app.set("trust proxy", 1);
 app.use(
   cors({
     origin: clientUrl,
@@ -52,6 +54,7 @@ app.use("/api/analytics", analyticsRouter);
 app.use("/api/ai", aiRouter);
 app.use("/api/stats", statsRouter);
 app.use("/api/clinics", clinicsRouter);
+app.use("/api/tickets", ticketsRouter);
 app.use("/api/saved-doctors", savedDoctorsRouter);
 app.use("/api/admin", adminRouter);
 
