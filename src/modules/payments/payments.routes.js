@@ -2,6 +2,7 @@ import { Router } from "express";
 import { collections } from "../../db.js";
 import { badRequest, forbidden, notFoundError } from "../../lib/http-error.js";
 import { toObjectId } from "../../lib/ids.js";
+import { getPagination } from "../../lib/pagination.js";
 import { getStripe } from "../../lib/stripe.js";
 import { requireRole } from "../../middleware/auth-checks.js";
 import { toAppointmentResponse } from "../appointments/appointments.service.js";
@@ -55,6 +56,40 @@ router.post("/checkout", async (req, res) => {
 
   const url = await createOrReuseCheckout(appointment);
   res.json({ url });
+});
+
+router.get("/mine", async (req, res) => {
+  const { page, limit, skip } = getPagination(req.query, { defaultLimit: 10 });
+  const filter = { patientId: req.user._id };
+  const [transactions, total, totals] = await Promise.all([
+    collections.transactions.find(filter).sort({ paidAt: -1, _id: -1 }).skip(skip).limit(limit).toArray(),
+    collections.transactions.countDocuments(filter),
+    collections.transactions
+      .aggregate([{ $match: { ...filter, status: "paid" } }, { $group: { _id: null, spent: { $sum: "$amount" }, count: { $sum: 1 } } }])
+      .toArray(),
+  ]);
+  const appointments = await collections.appointments
+    .find({ _id: { $in: transactions.map((item) => item.appointmentId) } })
+    .toArray();
+  const byId = new Map(appointments.map((item) => [item._id.toString(), item]));
+
+  res.json({
+    items: transactions.map((item) => ({
+      id: item._id.toString(),
+      paymentIntentId: item.paymentIntentId,
+      amount: item.amount,
+      currency: item.currency,
+      status: item.status,
+      paidAt: item.paidAt,
+      appointment: toAppointmentResponse(byId.get(item.appointmentId.toString()) ?? null),
+    })),
+    page,
+    limit,
+    total,
+    totalPages: Math.max(1, Math.ceil(total / limit)),
+    totalSpent: totals[0]?.spent ?? 0,
+    paidCount: totals[0]?.count ?? 0,
+  });
 });
 
 router.get("/session/:sessionId", async (req, res) => {

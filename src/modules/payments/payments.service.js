@@ -224,3 +224,27 @@ export async function releaseForSession(session) {
     },
   );
 }
+
+export async function closeCheckoutForCancel(appointment) {
+  if (!appointment.stripeSessionId) return;
+
+  const stripe = getStripe();
+  let session = await stripe.checkout.sessions.retrieve(appointment.stripeSessionId);
+
+  if (session.status === "open") {
+    try {
+      session = await stripe.checkout.sessions.expire(session.id);
+    } catch {
+      session = await stripe.checkout.sessions.retrieve(session.id);
+    }
+  }
+
+  if (session.payment_status === "paid") {
+    await confirmPayment(session);
+    throw conflict("Your payment already went through, so this booking is confirmed and cannot be cancelled.", "ALREADY_PAID");
+  }
+
+  if (session.status !== "expired") {
+    throw conflict("Your payment is still being processed. Please try again in a minute.", "PAYMENT_PROCESSING");
+  }
+}
