@@ -8,6 +8,7 @@ import { demoDoctors, demoPatients, demoPrescriptions, reviewComments, symptomsB
 const password = process.env.DEMO_PASSWORD;
 const clientUrl = (process.env.CLIENT_URL_PUBLIC || "https://caresync-tarek.vercel.app").replace(/\/$/, "");
 const licenseImage = `${clientUrl}/samples/bmdc-license-sample.svg`;
+const PHOTO_BASE_URL = `${clientUrl}/images/doctors`;
 const DHAKA_OFFSET_MS = 6 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const SLOT_MINUTES = 30;
@@ -39,9 +40,8 @@ function hashPassword(plain) {
   });
 }
 
-function avatar(name, background) {
-  const params = new URLSearchParams({ seed: name, backgroundColor: background });
-  return `https://api.dicebear.com/9.x/notionists/svg?${params}`;
+function doctorPhotoUrl(name) {
+  return `${PHOTO_BASE_URL}/${name.toLowerCase().replaceAll(" ", "-")}.jpg`;
 }
 
 function dhakaDayStart(offsetDays) {
@@ -115,7 +115,7 @@ try {
       name: patient.name,
       email: patient.email,
       emailVerified: true,
-      image: avatar(patient.name, "ffe9a8"),
+      image: null,
       role: "patient",
       roleChosen: true,
       isSuspended: false,
@@ -130,7 +130,7 @@ try {
   });
 
   const doctors = demoDoctors.map((doctor, index) => {
-    const photo = avatar(doctor.name, "d9e8ff");
+    const photo = doctorPhotoUrl(doctor.name);
     const department = departmentBySlug.get(doctor.department);
     const joined = new Date(now.getTime() - (150 - index * 4) * DAY_MS);
     const user = {
