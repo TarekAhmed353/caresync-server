@@ -3,9 +3,12 @@ import express from "express";
 import { clientUrl } from "./src/config.js";
 import { connectDB } from "./src/db.js";
 import { createIndexes } from "./src/indexes.js";
+import { ensureDefaultDepartments } from "./src/modules/departments/departments.service.js";
 import { errorHandler, notFound } from "./src/middleware/error-handlers.js";
 import healthRouter from "./src/modules/health/health.routes.js";
 import adminRouter from "./src/modules/admin/admin.routes.js";
+import departmentsRouter from "./src/modules/departments/departments.routes.js";
+import doctorsRouter from "./src/modules/doctors/doctors.routes.js";
 import meRouter from "./src/modules/me/me.routes.js";
 
 const app = express();
@@ -27,6 +30,8 @@ app.get("/", (req, res) => {
 
 app.use("/api/health", healthRouter);
 app.use("/api/me", meRouter);
+app.use("/api/departments", departmentsRouter);
+app.use("/api/doctors", doctorsRouter);
 app.use("/api/admin", adminRouter);
 
 app.use(notFound);
@@ -36,6 +41,7 @@ if (!process.env.VERCEL) {
   try {
     const dbName = await connectDB();
     await createIndexes();
+    await ensureDefaultDepartments();
     console.log(`Connected to MongoDB database "${dbName}"`);
   } catch (error) {
     console.error(`Could not connect to MongoDB: ${error.message}`);
