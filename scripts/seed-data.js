@@ -302,3 +302,24 @@ export const reviewComments = [
   [4, "Clear explanation of my test reports. I now understand what to do next."],
   [5, "Calm and patient. My mother felt comfortable asking all her questions."],
 ];
+
+export const demoPrescriptions = {
+  "main-doctor": {
+    diagnosis: "Mildly raised blood pressure, ECG within normal limits",
+    medicines: [
+      { name: "Amlodipine 5 mg", dosage: "0 + 0 + 1", duration: "30 days", instructions: "After dinner" },
+    ],
+    advice: "Cut down on added salt, walk 30 minutes a day and write down your blood pressure each morning.",
+    notes: "No chest pain at rest. Heart sounds normal. Family history of diabetes discussed, fasting sugar test advised.",
+    followUp: "After 4 weeks with blood pressure record",
+  },
+  nusrat: {
+    diagnosis: "Migraine without aura",
+    medicines: [
+      { name: "Paracetamol 500 mg", dosage: "1 tablet when the pain starts", duration: "10 tablets", instructions: "After food" },
+    ],
+    advice: "Keep a headache diary, sleep at fixed hours and avoid skipping meals.",
+    notes: "Three to four attacks a month with nausea. Neurological examination normal. No warning signs found.",
+    followUp: "After 6 weeks with headache diary",
+  },
+};

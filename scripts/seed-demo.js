@@ -3,7 +3,7 @@ import { ObjectId } from "mongodb";
 import { closeDB, collections, connectDB } from "../src/db.js";
 import { createIndexes } from "../src/indexes.js";
 import { ensureDefaultDepartments } from "../src/modules/departments/departments.service.js";
-import { demoDoctors, demoPatients, reviewComments, symptomsByDepartment } from "./seed-data.js";
+import { demoDoctors, demoPatients, demoPrescriptions, reviewComments, symptomsByDepartment } from "./seed-data.js";
 
 const password = process.env.DEMO_PASSWORD;
 const clientUrl = (process.env.CLIENT_URL_PUBLIC || "https://caresync-tarek.vercel.app").replace(/\/$/, "");
@@ -364,7 +364,19 @@ try {
 
   const neuro = doctors.find((doctor) => doctor.key === "nusrat");
   const neuroPastSlot = makeSlot(neuro, dhakaTime(dhakaDayStart(-5), 18, 0), "online");
-  book(neuroPastSlot, neuro, mainPatient, "completed");
+  const neuroPast = book(neuroPastSlot, neuro, mainPatient, "completed");
+  const prescriptions = [
+    [mainPast, demoPrescriptions["main-doctor"]],
+    [neuroPast, demoPrescriptions.nusrat],
+  ].map(([appointment, content]) => ({
+    ...content,
+    appointmentId: appointment._id,
+    doctorId: appointment.doctorId,
+    patientId: appointment.patientId,
+    isDemo: true,
+    createdAt: appointment.slotEnd,
+    updatedAt: appointment.slotEnd,
+  }));
 
   bookFuture("main-doctor", mainPatient, "online");
   bookFuture("mehnaz", mainPatient, "in-person");
@@ -376,6 +388,7 @@ try {
   await collections.appointments.insertMany(appointments);
   await collections.transactions.insertMany(transactions);
   await collections.reviews.insertMany(reviews);
+  await collections.prescriptions.insertMany(prescriptions);
 
   for (const doctor of doctors) {
     const own = reviews.filter((item) => item.doctorId.equals(doctor.record._id));
